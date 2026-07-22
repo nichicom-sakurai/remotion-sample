@@ -9,6 +9,31 @@ React と TypeScript で動画を生成する Remotion を学ぶためのサン�
 bun install
 ```
 
+## AI agent setup
+
+Remotion 公式の Agent Skills を Codex / Claude Code 用に導入済みです。
+
+- `.agents/skills/`: Codex 用
+- `.claude/skills/`: Claude Code 用
+- `skills-lock.json`: `remotion-dev/skills` の取得元とスキルごとのハッシュ
+
+主なスキルは `remotion-best-practices`、`remotion-create`、`remotion-markup`、`remotion-render`、`remotion-docs` です。スキルを更新する場合は次を実行します。
+
+```sh
+bun run skills:update
+```
+
+Claude Code の plugin は user scope の設定です。公式手順は次のとおりです。
+
+```sh
+claude plugin marketplace add remotion-dev/claude-code-plugin
+claude plugin install remotion@remotion
+```
+
+Codex plugin は ChatGPT デスクトップアプリの Plugins タブで `Remotion` を検索して有効化します。プロジェクト内の Agent Skills と Codex plugin は別の設定です。
+
+詳細は [Remotion の AI ガイド](https://www.remotion.dev/docs/ai/) を参照してください。
+
 Remotion Studio を起動します。
 
 ```sh

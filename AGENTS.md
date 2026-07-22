@@ -13,6 +13,15 @@ Codex と Claude Code 向けのプロジェクト固有の運用ガイド。
 - 外部ファイルを使う場合は `public/` と `staticFile()` を使う。存在しない音声を無条件に読み込まず、デフォルトでは BGM を無効にする。
 - 繰り返し行うチェックやレンダリングは `package.json` の scripts に追加する。
 - Vite 側の UI を変更する場合は、既存の Base UI コンポーネントと semantic color token を優先する。
+- Remotion の実装では、プロジェクトに導入済みの公式 Agent Skills（`remotion-best-practices`、`remotion-markup`、`remotion-render`、`remotion-docs` など）を優先して使う。
+- Remotion の API や package の仕様が不明な場合は `remotion-docs` で公式ドキュメントを確認し、推測で実装しない。
+
+## AI agent integration
+
+- 公式 Agent Skills は `.agents/skills/`（Codex）と `.claude/skills/`（Claude Code）に配置し、`skills-lock.json` で取得元とハッシュを管理する。
+- スキルの更新は `bun run skills:update` で行う。更新後は差分と source を確認する。
+- Claude Code の Remotion plugin は user scope の設定であり、必要なら公式手順の `claude plugin marketplace add remotion-dev/claude-code-plugin` と `claude plugin install remotion@remotion` を使う。
+- Codex plugin は ChatGPT デスクトップアプリの Plugins タブで `Remotion` を有効化する。リポジトリ内の Agent Skills とは別の user-level 設定である。
 
 ## ドキュメント
 

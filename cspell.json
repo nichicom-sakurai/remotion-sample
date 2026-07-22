@@ -13,5 +13,5 @@
   ],
   "dictionaries": ["app-words"],
   "files": ["**/*.{ts,tsx,md}"],
-  "ignorePaths": ["node_modules", "dist", "build", "tmp", ".claude"]
+  "ignorePaths": ["node_modules", "dist", "build", "tmp", ".agents", ".claude"]
 }

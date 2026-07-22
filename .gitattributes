@@ -1,0 +1,3 @@
+# Official Remotion Agent Skills intentionally use Markdown hard line breaks.
+.agents/skills/**/*.md whitespace=-trailing-space
+.claude/skills/**/*.md whitespace=-trailing-space
