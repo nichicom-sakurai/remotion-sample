@@ -1,41 +1,76 @@
-# Base UI React Sample
+# Remotion Sample
 
-Bun + Vite + TypeScript 上で、Tailwind CSS v4 と Base UI(`@base-ui/react`)を shadcn CLI 経由で組み合わせたサンプル画面です。
-
-## 使用技術
-
-- [Bun](https://bun.sh/) — ランタイム / パッケージマネージャー
-- [Vite](https://vite.dev/) — dev サーバー / ビルド
-- [React](https://react.dev/) + TypeScript
-- [Base UI](https://base-ui.com/) — ヘッドレス UI プリミティブ
-- [shadcn](https://ui.shadcn.com/) — コンポーネントの追加・管理
-- [Tailwind CSS v4](https://tailwindcss.com/) + [Biome](https://biomejs.dev/)
+React と TypeScript で動画を生成する Remotion を学ぶためのサンプルリポジトリです。
+20秒・1280×720・30fps の日本語ショート動画を題材に、タイムライン、フレーム単位の描画、アニメーション、音声、レンダリングを確認できます。
 
 ## セットアップ
 
 ```sh
-mise run bootstrap
+bun install
+```
+
+Remotion Studio を起動します。
+
+```sh
+bun run remotion:studio
+```
+
+ブラウザで Studio が起動したら、`RemotionSample` を選択してください。コードを変更するとプレビューへ反映されます。
+
+## 動画を書き出す
+
+MP4 を `out/remotion-sample.mp4` に書き出します。
+
+```sh
+bun run remotion:render
+```
+
+静止画を書き出す場合は、次のコマンドを使います。
+
+```sh
+bun run remotion:still
+```
+
+## 学習ポイント
+
+| 概念 | 参照先 | 学ぶこと |
+| --- | --- | --- |
+| `Composition` | `src/remotion/Root.tsx` | 動画の ID、サイズ、fps、尺を定義する |
+| `useCurrentFrame()` | `src/remotion/RemotionSample.tsx` | 現在のフレームを取得する |
+| `interpolate()` | `src/remotion/RemotionSample.tsx` | フレームを opacity や位置へ変換する |
+| `spring()` | `src/remotion/RemotionSample.tsx` | バネのような自然な動きをつくる |
+| `Sequence` | `src/remotion/RemotionSample.tsx` | シーンごとに時間を分割する |
+| `defaultProps` | `src/remotion/Root.tsx` | データを差し替え可能な動画にする |
+
+最初は `src/remotion/timeline.ts` の `from` と `durationInFrames` を変更し、Studio のタイムラインでシーンの開始位置を確認するのがおすすめです。
+
+## BGM を試す
+
+音声ファイルを `public/bgm.mp3` として配置し、`src/remotion/Root.tsx` の `withBgm` を `true` に変更すると、`Html5Audio` の読み込みを確認できます。
+
+音声ファイルはリポジトリへコミットせず、利用許諾を確認した素材を使ってください。
+
+## ブラウザ用の学習ページ
+
+Remotion の概念と実行コマンドは Vite のブラウザページでも確認できます。
+
+```sh
 bun run dev
 ```
 
-`bun run dev` で dev サーバーが起動し、ブラウザでコンポーネントのサンプル画面を確認できます。
-起動ポートは `http://localhost:5177/` に固定しています。ポートが使用中の場合は別ポートへ切り替えず、起動に失敗します。
-表示状態は URL と同期されます。コンポーネント一覧は `/components/actions` のようにカテゴリ別、画面パターンは `/screens` または `/screens/dashboard` のように画面別のパスで直接開けます。
+## 参考資料
 
-## スクリプト
+- [Remotion 公式ドキュメント](https://www.remotion.dev/docs)
+- [useCurrentFrame()](https://www.remotion.dev/docs/use-current-frame)
+- [interpolate()](https://www.remotion.dev/docs/interpolate)
+- [`<Sequence />`](https://www.remotion.dev/docs/sequence)
+- [指定記事: Remotionとは？Codexでショート動画を作る方法](https://data-engineering.jp/remotion/)
 
-| コマンド | 内容 |
-| --- | --- |
-| `bun run dev` | Vite dev サーバーを `http://localhost:5177/` で起動 |
-| `bun run build` | `dist/web/` に本番バンドルを生成 |
-| `bun run preview` | ビルド済みバンドルを `http://localhost:4177/` で確認 |
-| `bun run check` / `check:fix` | Biome によるフォーマット・lint |
-| `bun run clean` | `node_modules` / `dist` を削除 |
-
-## コンポーネントの追加
+## チェック
 
 ```sh
-bunx --bun shadcn@latest add <component>
+bun run check
+bunx tsc --noEmit
+bun test
+bun run build
 ```
-
-詳細は `.claude/rules/ui-components.md` を参照してください。

@@ -1,302 +1,221 @@
 import { ThemeProvider } from "next-themes";
-import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeMenu } from "@/components/theme-menu";
-import { Toaster } from "@/components/ui/sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ScreensGallery } from "@/screens/gallery";
-import { SCREEN_KEYS, type ScreenKey } from "@/screens/registry";
 import "./index.css";
 
-const ActionsSection = lazy(() => import("@/sections/actions-section"));
-const ChartSection = lazy(() => import("@/sections/chart-section"));
-const ChatSection = lazy(() => import("@/sections/chat-section"));
-const DataDisplaySection = lazy(
-  () => import("@/sections/data-display-section"),
-);
-const FeedbackSection = lazy(() => import("@/sections/feedback-section"));
-const FormsSection = lazy(() => import("@/sections/forms-section"));
-const LayoutSection = lazy(() => import("@/sections/layout-section"));
-const NavigationSection = lazy(() => import("@/sections/navigation-section"));
-const OverlaysSection = lazy(() => import("@/sections/overlays-section"));
-
-const CATEGORIES = [
-  { value: "actions", label: "アクション", component: ActionsSection },
-  { value: "forms", label: "フォーム", component: FormsSection },
-  { value: "overlays", label: "オーバーレイ", component: OverlaysSection },
+const LESSONS = [
   {
-    value: "navigation",
-    label: "ナビゲーション",
-    component: NavigationSection,
+    number: "01",
+    title: "時間を読む",
+    concept: "useCurrentFrame()",
+    description: "現在のフレームを取得し、表示内容を時間に応じて変える。",
   },
-  { value: "layout", label: "レイアウト", component: LayoutSection },
-  { value: "data-display", label: "データ表示", component: DataDisplaySection },
-  { value: "feedback", label: "フィードバック", component: FeedbackSection },
-  { value: "chat", label: "チャット", component: ChatSection },
-  { value: "chart", label: "チャート", component: ChartSection },
+  {
+    number: "02",
+    title: "動きをつくる",
+    concept: "interpolate() / spring()",
+    description: "数値を別の範囲へ変換し、自然なアニメーションを組み立てる。",
+  },
+  {
+    number: "03",
+    title: "時間を分割する",
+    concept: "<Sequence />",
+    description: "動画をシーンに分け、各コンポーネントを独立して設計する。",
+  },
+  {
+    number: "04",
+    title: "データを流し込む",
+    concept: "defaultProps",
+    description: "タイトルや要点を props にして、同じ型の動画を量産する。",
+  },
 ] as const;
 
-type Category = (typeof CATEGORIES)[number];
-type CategoryValue = Category["value"];
-type ViewMode = "components" | "screens";
-type AppRoute =
-  | { mode: "components"; category: CategoryValue }
-  | { mode: "screens"; screenKey: ScreenKey | null };
-
-const DEFAULT_CATEGORY: CategoryValue = "actions";
-
-function isCategoryValue(value: unknown): value is CategoryValue {
-  return (
-    typeof value === "string" &&
-    CATEGORIES.some((category) => category.value === value)
-  );
-}
-
-function isScreenKey(value: unknown): value is ScreenKey {
-  return (
-    typeof value === "string" &&
-    (SCREEN_KEYS as readonly string[]).includes(value)
-  );
-}
-
-function parseAppRoute(pathname: string): AppRoute | null {
-  const segments = pathname.split("/").filter(Boolean);
-
-  if (segments.length === 0) {
-    return { mode: "components", category: DEFAULT_CATEGORY };
-  }
-
-  if (segments[0] === "components") {
-    if (segments.length === 1) {
-      return { mode: "components", category: DEFAULT_CATEGORY };
-    }
-
-    if (segments.length === 2 && isCategoryValue(segments[1])) {
-      return { mode: "components", category: segments[1] };
-    }
-  }
-
-  if (segments[0] === "screens") {
-    if (segments.length === 1) {
-      return { mode: "screens", screenKey: null };
-    }
-
-    if (segments.length === 2 && isScreenKey(segments[1])) {
-      return { mode: "screens", screenKey: segments[1] };
-    }
-  }
-
-  return null;
-}
-
-function routeToPath(route: AppRoute) {
-  if (route.mode === "components") {
-    return `/components/${route.category}`;
-  }
-
-  return route.screenKey === null ? "/screens" : `/screens/${route.screenKey}`;
-}
-
-function getRouteFromLocation() {
-  return (
-    parseAppRoute(window.location.pathname) ?? {
-      mode: "components",
-      category: DEFAULT_CATEGORY,
-    }
-  );
-}
-
-function CategoryContent({
-  activeCategory,
-  category,
-}: {
-  activeCategory: CategoryValue;
-  category: Category;
-}) {
-  const Component = category.component;
-
-  useEffect(() => {
-    if (category.value !== activeCategory) {
-      return;
-    }
-
-    const resetScroll = () => window.scrollTo(0, 0);
-    resetScroll();
-
-    const frameId = window.requestAnimationFrame(resetScroll);
-    const timeoutId = window.setTimeout(resetScroll, 0);
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      window.clearTimeout(timeoutId);
-    };
-  }, [activeCategory, category.value]);
-
-  return <Component />;
-}
+const REFERENCES = [
+  {
+    label: "Remotion 公式ドキュメント",
+    href: "https://www.remotion.dev/docs",
+  },
+  {
+    label: "指定記事: Remotion の使い方",
+    href: "https://data-engineering.jp/remotion/",
+  },
+] as const;
 
 function App() {
-  const [route, setRoute] = useState<AppRoute>(() => getRouteFromLocation());
-  const [lastCategory, setLastCategory] = useState<CategoryValue>(() =>
-    route.mode === "components" ? route.category : DEFAULT_CATEGORY,
-  );
-  const activeCategory =
-    route.mode === "components" ? route.category : lastCategory;
-
-  useEffect(() => {
-    const normalizedPath = routeToPath(getRouteFromLocation());
-    if (window.location.pathname !== normalizedPath) {
-      window.history.replaceState(null, "", normalizedPath);
-    }
-
-    const handlePopState = () => {
-      setRoute(getRouteFromLocation());
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  useEffect(() => {
-    if (route.mode === "components") {
-      setLastCategory(route.category);
-    }
-  }, [route]);
-
-  function navigateToRoute(nextRoute: AppRoute) {
-    const nextPath = routeToPath(nextRoute);
-
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState(null, "", nextPath);
-    }
-
-    setRoute(nextRoute);
-  }
-
-  function handleModeChange(value: unknown) {
-    if (
-      !Array.isArray(value) ||
-      (value[0] !== "components" && value[0] !== "screens")
-    ) {
-      return;
-    }
-
-    const nextMode = value[0] as ViewMode;
-    if (nextMode === route.mode) {
-      return;
-    }
-
-    navigateToRoute(
-      nextMode === "components"
-        ? { mode: "components", category: lastCategory }
-        : { mode: "screens", screenKey: null },
-    );
-  }
-
-  function handleCategoryChange(value: unknown) {
-    if (
-      !isCategoryValue(value) ||
-      (route.mode === "components" && value === route.category)
-    ) {
-      return;
-    }
-
-    navigateToRoute({ mode: "components", category: value });
-  }
-
-  function handleScreenChange(screenKey: ScreenKey | null) {
-    navigateToRoute({ mode: "screens", screenKey });
-  }
-
   return (
-    <TooltipProvider>
-      <div className="min-h-screen bg-background">
-        <header className="grid grid-cols-[1fr_auto_1fr] items-center border-b p-4">
-          <div aria-hidden="true" />
-          <ToggleGroup value={[route.mode]} onValueChange={handleModeChange}>
-            <ToggleGroupItem value="components">コンポーネント</ToggleGroupItem>
-            <ToggleGroupItem value="screens">画面パターン</ToggleGroupItem>
-          </ToggleGroup>
-          {route.mode === "components" || route.screenKey === null ? (
-            <div className="justify-self-end">
-              <ThemeMenu />
-            </div>
-          ) : (
-            <div aria-hidden="true" />
-          )}
-        </header>
-
-        {route.mode === "components" ? (
-          <main className="p-8">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-              <header className="flex flex-col gap-1">
-                <span className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
-                  Base UI React Sample
-                </span>
-                <h1 className="text-2xl font-semibold text-foreground">
-                  Component showcase
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  @base-ui/react を shadcn CLI
-                  経由でラップした全コンポーネントのサンプルです。
-                </p>
-              </header>
-
-              <Tabs value={activeCategory} onValueChange={handleCategoryChange}>
-                <TabsList className="flex h-auto flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto">
-                  {CATEGORIES.map((category) => (
-                    <TabsTrigger key={category.value} value={category.value}>
-                      {category.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-                <Suspense
-                  fallback={
-                    <p className="p-4 text-sm text-muted-foreground">
-                      読み込み中...
-                    </p>
-                  }
-                >
-                  {CATEGORIES.map((category) => (
-                    <TabsContent key={category.value} value={category.value}>
-                      <CategoryContent
-                        activeCategory={activeCategory}
-                        category={category}
-                      />
-                    </TabsContent>
-                  ))}
-                </Suspense>
-              </Tabs>
-            </div>
-          </main>
-        ) : (
-          <ScreensGallery
-            activeKey={route.screenKey}
-            onScreenChange={handleScreenChange}
-          />
-        )}
-      </div>
-      <Toaster />
-    </TooltipProvider>
-  );
-}
-
-const rootElement = document.getElementById("root");
-if (!rootElement) {
-  throw new Error("root element not found");
-}
-
-createRoot(rootElement).render(
-  <StrictMode>
     <ThemeProvider
       attribute="class"
       defaultTheme="system"
       enableSystem
-      storageKey="base-ui-react-sample-theme"
+      storageKey="remotion-sample-theme"
     >
-      <App />
+      <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
+        <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary font-mono text-sm font-bold text-primary-foreground">
+              R/
+            </span>
+            <span className="font-mono text-sm font-semibold tracking-wide">
+              remotion-sample
+            </span>
+          </div>
+          <ThemeMenu />
+        </header>
+
+        <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:pt-20">
+          <div className="flex flex-col justify-center">
+            <p className="mb-5 font-mono text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              React × TypeScript × Video
+            </p>
+            <h1 className="max-w-3xl text-5xl font-semibold tracking-tight text-foreground lg:text-7xl">
+              動画を、コードで
+              <span className="block text-muted-foreground">理解する。</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground">
+              Remotion
+              の基本概念を、20秒の日本語ショート動画を実際に編集・再生・書き出しながら学ぶためのサンプルです。
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <code className="rounded-lg border bg-card px-4 py-3 font-mono text-sm shadow-sm">
+                bun run remotion:studio
+              </code>
+              <code className="rounded-lg border bg-card px-4 py-3 font-mono text-sm shadow-sm">
+                bun run remotion:render
+              </code>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-3xl border bg-slate-950 p-6 text-slate-100 shadow-2xl shadow-slate-950/10">
+            <div className="absolute -right-16 -top-16 size-48 rounded-full bg-sky-400/20 blur-3xl" />
+            <div className="absolute -bottom-20 -left-10 size-48 rounded-full bg-violet-400/20 blur-3xl" />
+            <div className="relative">
+              <div className="mb-10 flex items-center justify-between font-mono text-xs text-slate-400">
+                <span>src/remotion/Root.tsx</span>
+                <span>20s / 30fps</span>
+              </div>
+              <pre className="overflow-x-auto font-mono text-sm leading-8 text-slate-300">
+                <code>{`<Composition
+  id="RemotionSample"
+  component={RemotionSample}
+  durationInFrames={600}
+  fps={30}
+  width={1280}
+  height={720}
+/>`}</code>
+              </pre>
+              <div className="mt-12 flex items-end gap-1">
+                {[38, 68, 48, 82, 56, 94, 72, 45, 78, 60, 88, 52].map(
+                  (height) => (
+                    <span
+                      key={height}
+                      className="flex-1 rounded-t-sm bg-gradient-to-t from-sky-400/70 to-violet-300/80"
+                      style={{ height: `${height}px` }}
+                    />
+                  ),
+                )}
+              </div>
+              <p className="mt-4 font-mono text-xs text-slate-500">
+                each frame is a React render
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y bg-card/50">
+          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
+            <div className="mb-10 flex items-end justify-between gap-6">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Learning path
+                </p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                  まず、この4つを触る
+                </h2>
+              </div>
+              <span className="hidden font-mono text-sm text-muted-foreground sm:block">
+                4 concepts / 1 composition
+              </span>
+            </div>
+            <div className="grid gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-2">
+              {LESSONS.map((lesson) => (
+                <article key={lesson.number} className="bg-background p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm text-muted-foreground">
+                      {lesson.number}
+                    </span>
+                    <span className="rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground">
+                      {lesson.concept}
+                    </span>
+                  </div>
+                  <h3 className="mt-10 text-xl font-semibold">
+                    {lesson.title}
+                  </h3>
+                  <p className="mt-3 leading-7 text-muted-foreground">
+                    {lesson.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1fr_0.8fr] lg:px-8">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Start here
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+              手を動かす順番
+            </h2>
+            <ol className="mt-8 space-y-4">
+              {[
+                "bun install で依存関係を入れる",
+                "bun run remotion:studio でタイムラインを開く",
+                "src/remotion/RemotionSample.tsx を変更する",
+                "bun run remotion:render で MP4 を書き出す",
+              ].map((step, index) => (
+                <li key={step} className="flex items-center gap-4">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full border font-mono text-sm text-muted-foreground">
+                    {index + 1}
+                  </span>
+                  <code className="font-mono text-sm">{step}</code>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <aside className="rounded-2xl border bg-card p-7">
+            <h2 className="font-semibold">参考資料</h2>
+            <div className="mt-5 space-y-3">
+              {REFERENCES.map((reference) => (
+                <a
+                  key={reference.href}
+                  className="flex items-center justify-between rounded-lg border px-4 py-3 text-sm transition-colors hover:bg-muted"
+                  href={reference.href}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {reference.label}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        </section>
+
+        <footer className="mx-auto max-w-6xl px-6 pb-10 font-mono text-xs text-muted-foreground lg:px-8">
+          Remotion Sample / learn by changing one frame at a time
+        </footer>
+      </main>
     </ThemeProvider>
-  </StrictMode>,
-);
+  );
+}
+
+export default App;
+
+const root = document.getElementById("root");
+
+if (!root) {
+  throw new Error("The root element was not found.");
+}
+
+createRoot(root).render(<App />);

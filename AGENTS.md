@@ -4,20 +4,32 @@ Codex と Claude Code 向けのプロジェクト固有の運用ガイド。
 
 ## 対象範囲
 
-このリポジトリは Bun + Vite + TypeScript 上で、Base UI(`@base-ui/react`)を shadcn CLI 経由で組み合わせたサンプル画面(`src/index.tsx`)を提供する。
-
-## ドキュメント
-
-- このファイルを含む AI 向けの指示は日本語で書く。
-- 人間向けドキュメントも日本語で書く。
+このリポジトリは Bun + Vite + TypeScript を使った Remotion の学習用サンプルです。`src/remotion/` が動画生成のソース、`src/index.tsx` が学習用のブラウザページです。
 
 ## 実装
 
-- このプロジェクトは `bun-ts-template` をベースにしている。プロジェクト固有の必要性が明示されない限り、Bun、TypeScript、Biome、cspell、lefthook、mise の規約をコピー元のテンプレートに揃える。
-- 繰り返し行うチェックは package script として追加する。その場限りの手順を避ける。
-- `src/index.tsx` はブラウザ向けの Base UI サンプル画面のエントリで、Vite(`bun run dev` / `bun run build` / `bun run preview`)がビルドを担当する。UI を構築・拡張する際は、デザインの方向性に `frontend-design` skill を、コンポーネント実装に `shadcn` skill(`.claude/skills/shadcn/`)を使い、プリミティブライブラリは Radix UI ではなく Base UI(`components.json` の `base: "base"`)を対象とする。詳細は `.claude/rules/ui-components.md` を参照。
+- 動画の時間は秒ではなくフレームで設計する。基本設定は `src/remotion/timeline.ts` の `FPS` とシーン定義を参照する。
+- Remotion のプリミティブ（`Composition`、`Sequence`、`useCurrentFrame`、`interpolate`、`spring`）を組み合わせ、フレームごとに決定的に描画できる構成を保つ。
+- 外部ファイルを使う場合は `public/` と `staticFile()` を使う。存在しない音声を無条件に読み込まず、デフォルトでは BGM を無効にする。
+- 繰り返し行うチェックやレンダリングは `package.json` の scripts に追加する。
+- Vite 側の UI を変更する場合は、既存の Base UI コンポーネントと semantic color token を優先する。
+
+## ドキュメント
+
+- AI 向けの指示は日本語で書く。
+- 人間向けドキュメントも日本語で書く。
+- 新しい Remotion API を使う場合は、公式ドキュメントのリンクを README に追加する。
 
 ## 検証
 
-- リポジトリのセットアップが完了したと主張する前に、`bun install`、`bun run check`、`bunx tsc --noEmit`、`bun run build`(Vite ビルド)を実行する。
-- `src/` の UI を変更した場合は、`bun run dev` で dev サーバーを起動し、ブラウザで実際に画面を確認してから完了と報告する。
+セットアップ完了を主張する前に、次を実行する。
+
+```sh
+bun install
+bun run check
+bunx tsc --noEmit
+bun test
+bun run build
+```
+
+動画ソースを変更した場合は、可能なら `bun run remotion:still` または `bun run remotion:render` も実行する。

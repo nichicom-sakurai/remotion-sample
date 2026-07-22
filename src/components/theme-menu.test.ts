@@ -23,18 +23,17 @@ describe("theme menu", () => {
     }
   });
 
-  test("installs the class-based provider and exposes the menu in both galleries", () => {
+  test("installs the class-based provider and exposes the menu", () => {
     const indexSource = readFileSync(
       join(import.meta.dir, "../index.tsx"),
       "utf8",
     );
-    const appShellSource = readSource("../screens/app-shell.tsx");
     const providerTerms = [
       "ThemeProvider",
       'attribute="class"',
       'defaultTheme="system"',
       "enableSystem",
-      'storageKey="base-ui-react-sample-theme"',
+      'storageKey="remotion-sample-theme"',
     ];
 
     for (const term of providerTerms) {
@@ -42,6 +41,5 @@ describe("theme menu", () => {
     }
 
     expect(indexSource).toContain("<ThemeMenu />");
-    expect(appShellSource).toContain("<ThemeMenu />");
   });
 });

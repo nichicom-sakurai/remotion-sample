@@ -18,3 +18,14 @@ signups
 TypeScript
 ultrathink
 yuki
+Composition
+CTA
+Html5Audio
+interpolate
+MP4
+Remotion
+remotion
+Sequence
+spring
+staticFile
+useCurrentFrame

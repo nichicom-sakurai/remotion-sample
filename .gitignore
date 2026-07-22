@@ -6,6 +6,7 @@ node_modules/
 
 # Bun build output (bun run build)
 dist/
+out/
 
 # mise machine-local overrides
 mise.local.toml
