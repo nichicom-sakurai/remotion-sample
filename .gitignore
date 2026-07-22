@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Bun build output (bun run build)
+dist/
+
+# mise machine-local overrides
+mise.local.toml
+.mise.local.toml
+
+# Secrets / machine-specific values (keep *.template, commit those)
+*.local
+.env
+.env.*
+!*.template
+
+# Scratch / temporary working files (not for commit)
+tmp/
+
+# Agent worktrees / memory (internal tooling artifacts, not for commit)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/agent-memory/

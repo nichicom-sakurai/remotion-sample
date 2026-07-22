@@ -1,0 +1,34 @@
+# Git hooks (全ツール共通: Codex / Claude / 人間)。
+# ルールは tools/commit-rules.ts に集約。有効化: bunx lefthook install
+# (mise run bootstrap が自動実行)。--no-verify でバイパス可。
+
+commit-msg:
+  jobs:
+    - name: conventional
+      run: bun tools/check-commit-msg.ts {1}
+
+pre-commit:
+  jobs:
+    # 1) staged の .ts/.tsx/.json/.css を整形・安全な lint 修正し、結果を自動 re-stage。
+    - name: biome
+      glob: "*.{ts,tsx,json,css}"
+      run: bunx biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    # 2) 型チェック (プロジェクト全体)。
+    - name: typecheck
+      glob: "*.{ts,tsx}"
+      run: bunx tsc --noEmit
+    # 3) スペルチェック (staged の .ts/.tsx/.md)。cspell.json の ignorePaths が
+    #    .claude を除外済みのため、staged_files が全件 .claude 配下だと
+    #    cspell に渡すファイルが0件になり非 0 終了する。shell 側で事前に
+    #    .claude 配下を除外し、対象が無ければ cspell 自体を呼ばない。
+    - name: cspell
+      glob: "*.{ts,tsx,md}"
+      run: |
+        files=$(printf '%s\n' {staged_files} | grep -v '^\.claude/' || true)
+        if [ -n "$files" ]; then bunx cspell --no-progress $files; fi
+
+pre-push:
+  jobs:
+    - name: branch
+      run: bun tools/check-branch.ts
