@@ -17,7 +17,7 @@ Remotion 公式の Agent Skills を Codex / Claude Code 用に導入済みです
 - `.claude/skills/`: Claude Code 用
 - `skills-lock.json`: `remotion-dev/skills` の取得元とスキルごとのハッシュ
 
-主なスキルは `remotion-best-practices`、`remotion-create`、`remotion-markup`、`remotion-render`、`remotion-docs` です。スキルを更新する場合は次を実行します。
+主なスキルは `remotion-video-workflow`、`remotion-best-practices`、`remotion-create`、`remotion-markup`、`remotion-render`、`remotion-docs` です。新しい動画は `remotion-video-workflow` を使うと、質問に回答しながら企画・絵コンテ確認・実装・書き出しまで進められます。公式スキルを更新する場合は次を実行します。
 
 ```sh
 bun run skills:update

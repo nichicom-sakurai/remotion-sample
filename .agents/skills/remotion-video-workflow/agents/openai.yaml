@@ -1,0 +1,4 @@
+interface:
+  display_name: "Remotion Video Workflow"
+  short_description: "Brainstorm, build, preview, and render Remotion videos"
+  default_prompt: "Use $remotion-video-workflow to brainstorm and create a Remotion video step by step."

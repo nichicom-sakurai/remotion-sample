@@ -15,6 +15,7 @@ Codex と Claude Code 向けのプロジェクト固有の運用ガイド。
 - Vite 側の UI を変更する場合は、既存の Base UI コンポーネントと semantic color token を優先する。
 - Remotion の実装では、プロジェクトに導入済みの公式 Agent Skills（`remotion-best-practices`、`remotion-markup`、`remotion-render`、`remotion-docs` など）を優先して使う。
 - Remotion の API や package の仕様が不明な場合は `remotion-docs` で公式ドキュメントを確認し、推測で実装しない。
+- 新しい動画制作では `remotion-video-workflow` を使い、1問ずつのブレスト、Markdown 絵コンテの承認、Remotion 実装、プレビュー、検証、書き出しの順に進める。
 
 ## AI agent integration
 
